@@ -1,0 +1,14 @@
+# Assumptions and rationale
+
+1. **A visitor is recognized by a persistent browser ID.** On first visit the app creates a UUID and stores it in local storage. This avoids collecting email/phone numbers. The visitor's name is shown as a friendly label, not treated as a unique identity. If the same person changes device/browser or clears storage, they may be treated as new; a production system could offer a privacy-conscious claim code.
+2. **The slideshow is shared by all visitors.** The brief says each upload plays on a display, so all approved photos are shown in chronological order rather than creating a private slideshow per visitor.
+3. **Each photo displays for 7 seconds.** This is long enough to recognize a photo while keeping the display moving. It is configurable through `VITE_SLIDE_DURATION_MS`.
+4. **A maximum of 8 photos per submission and 8 MB per photo.** This balances usability and bandwidth for a walk-up kiosk. The app accepts JPG, PNG and WebP only.
+5. **Only visitors who affirm consent may submit.** The checkbox confirms they have permission to share the photo and consent to public display. Visitors are also told to obtain permission from people pictured. Consent is a UI gate, not legal verification.
+6. **Photos are immediately approved in this assignment demo.** The requirements say photos play as soon as upload completes. A real venue may need moderation before display; the included manager allows removal after upload. For a child-safe/public deployment, use a pending-review queue instead of automatic approval.
+7. **Cloud storage is the shared deployment mode.** Supabase is used so separate phones and the TV see the same photo list. Without credentials, IndexedDB enables a single-browser demonstration; local demo data is not shared across devices.
+8. **Concurrent uploads are independent.** Each file receives a unique UUID and unique storage path. The database insert occurs after its file upload. Concurrent visitors therefore do not overwrite one another. If one file fails, the user sees an error; already completed files may remain uploaded. Production code should add compensating cleanup/retry and upload rate limits.
+9. **The slideshow refreshes through Realtime and polling.** Realtime is the fast path; polling every 12 seconds is a fallback for dropped subscriptions.
+10. **A photo wall is public to anyone with the app URL.** This matches the shared-screen requirement. Do not upload sensitive images. A real deployment needs authenticated admin moderation, retention/deletion rules, server-side validation, abuse prevention, and a privacy notice.
+11. **The manager is a demonstration feature, not secure administration.** It is intentionally not password-protected in this starter. Do not deploy the starter's delete policy for an unsupervised public service.
+12. **No face recognition is used.** It would be invasive and unnecessary. The browser UUID is the least-data approach for a classroom prototype.
